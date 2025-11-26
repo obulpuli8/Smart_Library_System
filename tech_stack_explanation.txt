@@ -1,0 +1,32 @@
+# Technology Usage Explanation
+
+## 1. NumPy
+**Where it is used:**
+- `app/analytics.py`: Inside the `get_recommendations` function.
+
+**Why it is required:**
+- **Vector Operations:** NumPy is essential for the "Advanced Content-based filtering" recommendation engine.
+- **Cosine Similarity:** We use NumPy to efficiently calculate the dot product and norms of vectors to determine the similarity between a user's reading history and other books.
+- **Performance:** It handles mathematical operations on arrays (book vectors) much faster than standard Python lists, which is crucial when calculating similarities across a large library of books.
+
+## 2. Pandas
+**Where it is used:**
+- `app/analytics.py`: Extensively used in `load_data`, `calculate_popularity`, `get_category_trends`, `get_most_borrowed_books`, `get_late_return_stats`, etc.
+
+**Why it is required:**
+- **Data Manipulation:** Pandas makes it incredibly easy to load data from the SQLite database into a tabular format (DataFrames).
+- **Data Aggregation:** It allows us to easily group data (e.g., by category, author, month, year) and perform calculations like counting, averaging, and sorting.
+- **Merging Data:** We use Pandas to join the `issues` table with the `books` and `users` tables to create comprehensive datasets for analysis (e.g., finding which category of books is most borrowed).
+- **Time Series Analysis:** It helps in handling dates (extracting months/years) for the "Most Borrowed Books" analytics.
+
+## 3. File Handling
+**Where it is used:**
+- `app/logger.py`: For writing to log files.
+- `app/routers/admin.py`: For exporting data.
+
+**Why it is required:**
+- **Logging:** We use standard file handling (opening files in append mode) to record system activities (`logs/activity.log`), errors (`logs/errors.log`), and issue history (`logs/issue_history.txt`). This provides a persistent audit trail.
+- **Data Export:**
+    - **CSV Generation:** We use the `csv` module and `io.StringIO` (in-memory file handling) to generate CSV files for Users and Books export.
+    - **JSON Generation:** We use the `json` module to write structured data to JSON format for Issues export.
+    - This allows administrators to download and use the system's data externally.

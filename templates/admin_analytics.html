@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Admin{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2563eb;
+    }
+
+    .stat-label {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    .tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .tab-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-weight: 500;
+        color: #64748b;
+    }
+
+    .tab-btn.active {
+        color: #2563eb;
+        border-bottom: 2px solid #2563eb;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Library Analytics</h1>
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Availability Insight -->
+    <div class="analytics-grid">
+        <div class="stat-card">
+            <h2>Book Availability</h2>
+            <div style="display: flex; align-items: center; justify-content: space-around;">
+                <div style="width: 200px;">
+                    <canvas id="availabilityChart"></canvas>
+                </div>
+                <div>
+                    <div style="margin-bottom: 1rem;">
+                        <div class="stat-value">{{ availability.total }}</div>
+                        <div class="stat-label">Total Books</div>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <div class="stat-value" style="color: #ef4444;">{{ availability.issued }}</div>
+                        <div class="stat-label">Issued Now</div>
+                    </div>
+                    <div>
+                        <div class="stat-value" style="color: #10b981;">{{ availability.available }}</div>
+                        <div class="stat-label">Available</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Late Return Stats -->
+        <div class="stat-card">
+            <h2>Late Return Statistics</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div>
+                    <div class="stat-value" style="color: #ef4444;">{{ late_stats.total_late }}</div>
+                    <div class="stat-label">Total Late Returns</div>
+                </div>
+                <div>
+                    <div class="stat-value">{{ late_stats.avg_delay }}</div>
+                    <div class="stat-label">Avg Delay (Days)</div>
+                </div>
+            </div>
+
+            <h3>Top Late Returners</h3>
+            <ul style="list-style: none; padding: 0;">
+                {% for user in late_stats.top_late_users %}
+                <li
+                    style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f1f5f9;">
+                    <span>{{ user.username }}</span>
+                    <span style="font-weight: bold; color: #ef4444;">{{ user.count }} late</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Most Borrowed Books -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <h2>Most Borrowed Books</h2>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'month')">By Month</button>
+            <button class="tab-btn" onclick="openTab(event, 'year')">By Year</button>
+            <button class="tab-btn" onclick="openTab(event, 'category')">By Category</button>
+            <button class="tab-btn" onclick="openTab(event, 'author')">By Author</button>
+        </div>
+
+        <div id="month" class="tab-content active">
+            <table style="width: 100%;">
+                {% for month, count in most_borrowed.month.items() %}
+                <tr>
+                    <td style="padding: 0.5rem;">{{ month }}</td>
+                    <td style="text-align: right; font-weight: bold;">{{ count }} issues</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div id="year" class="tab-content">
+            <table style="width: 100%;">
+                {% for year, count in most_borrowed.year.items() %}
+                <tr>
+                    <td style="padding: 0.5rem;">{{ year }}</td>
+                    <td style="text-align: right; font-weight: bold;">{{ count }} issues</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div id="category" class="tab-content">
+            <table style="width: 100%;">
+                {% for cat, count in most_borrowed.category.items() %}
+                <tr>
+                    <td style="padding: 0.5rem;">{{ cat }}</td>
+                    <td style="text-align: right; font-weight: bold;">{{ count }} issues</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div id="author" class="tab-content">
+            <table style="width: 100%;">
+                {% for auth, count in most_borrowed.author.items() %}
+                <tr>
+                    <td style="padding: 0.5rem;">{{ auth }}</td>
+                    <td style="text-align: right; font-weight: bold;">{{ count }} issues</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <!-- High Demand Books -->
+    <div class="card">
+        <h2>High Demand Books</h2>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                    <th style="padding: 0.5rem;">Title</th>
+                    <th style="padding: 0.5rem;">Popularity Score</th>
+                    <th style="padding: 0.5rem;">Pending Requests</th>
+                    <th style="padding: 0.5rem;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in high_demand %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 0.5rem;">{{ book.title }}</td>
+                    <td style="padding: 0.5rem;">{{ "%.1f"|format(book.popularity_score) }}</td>
+                    <td style="padding: 0.5rem;">{{ book.pending_requests }}</td>
+                    <td style="padding: 0.5rem;">
+                        {% if book.available_copies == 0 %}
+                        <span style="color: #ef4444; font-weight: bold;">Out of Stock</span>
+                        {% else %}
+                        <span style="color: #10b981;">Available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Out of Stock Books -->
+    <div class="card" style="margin-top: 2rem;">
+        <h2>Out of Stock Books</h2>
+        {% if out_of_stock %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                    <th style="padding: 0.5rem;">Title</th>
+                    <th style="padding: 0.5rem;">Author</th>
+                    <th style="padding: 0.5rem;">Category</th>
+                    <th style="padding: 0.5rem;">Total Copies</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in out_of_stock %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 0.5rem;">{{ book.title }}</td>
+                    <td style="padding: 0.5rem;">{{ book.author }}</td>
+                    <td style="padding: 0.5rem;">{{ book.category }}</td>
+                    <td style="padding: 0.5rem;">{{ book.total_copies }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: #64748b; padding: 1rem;">No books are currently out of stock.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Tab Switching Logic
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+            tabcontent[i].classList.remove("active");
+        }
+        tablinks = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" active", "");
+        }
+        document.getElementById(tabName).style.display = "block";
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.className += " active";
+    }
+
+    // Donut Chart
+    const ctx = document.getElementById('availabilityChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Issued', 'Available'],
+            datasets: [{
+                data: [{{ availability.issued }}, {{ availability.available }}],
+        backgroundColor: ['#ef4444', '#10b981'],
+        borderWidth: 0
+    }]
+        },
+        options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        cutout: '70%'
+    }
+    });
+</script>
+{% endblock %}

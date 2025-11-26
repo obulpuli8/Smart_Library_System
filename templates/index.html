@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="text-align: center; padding: 4rem 0;">
+        <h1 style="font-size: 3rem; margin-bottom: 1rem; color: var(--primary);">Welcome to Smart Library</h1>
+        <p
+            style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Experience the future of reading with AI-powered recommendations and analytics.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 1rem;">
+            <a href="/login" class="btn btn-primary" style="padding: 0.75rem 2rem; font-size: 1.1rem;">Login</a>
+            <a href="/signup" class="btn"
+                style="padding: 0.75rem 2rem; font-size: 1.1rem; border: 2px solid var(--border); background: white; color: var(--text-main);">Sign
+                Up</a>
+        </div>
+    </div>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">📚</div>
+            <h3>Smart Catalog</h3>
+            <p style="color: var(--text-muted);">Browse thousands of books with intelligent categorization and search.
+            </p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">🤖</div>
+            <h3>AI Recommendations</h3>
+            <p style="color: var(--text-muted);">Get personalized book suggestions based on your unique reading history.
+            </p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">📊</div>
+            <h3>Real-time Analytics</h3>
+            <p style="color: var(--text-muted);">Track popularity trends, circulation stats, and your reading habits
+                instantly.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

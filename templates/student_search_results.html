@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Search Results</h1>
+        <a href="/student/dashboard" class="btn btn-primary">Back to Dashboard</a>
+    </header>
+
+    <div class="card">
+        <h2>Results for "{{ query }}"</h2>
+        {% if books %}
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                    <th style="padding: 0.5rem;">Title</th>
+                    <th style="padding: 0.5rem;">Author</th>
+                    <th style="padding: 0.5rem;">Category</th>
+                    <th style="padding: 0.5rem;">Availability</th>
+                    <th style="padding: 0.5rem;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 0.5rem;">{{ book.title }}</td>
+                    <td style="padding: 0.5rem;">{{ book.author }}</td>
+                    <td style="padding: 0.5rem;">{{ book.category }}</td>
+                    <td style="padding: 0.5rem;">
+                        {% if book.available_copies > 0 %}
+                        <span style="color: green;">Available ({{ book.available_copies }})</span>
+                        {% else %}
+                        <span style="color: red;">Out of Stock</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 0.5rem;">
+                        {% if book.available_copies > 0 %}
+                        <form action="/student/request" method="post" style="margin: 0;">
+                            <input type="hidden" name="book_id" value="{{ book.id }}">
+                            <button type="submit" class="btn btn-primary"
+                                style="padding: 0.25rem 0.5rem; font-size: 0.9em;">Request</button>
+                        </form>
+                        {% else %}
+                        <button disabled class="btn"
+                            style="padding: 0.25rem 0.5rem; font-size: 0.9em; background: #ccc; cursor: not-allowed;">Unavailable</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No books found matching your query.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

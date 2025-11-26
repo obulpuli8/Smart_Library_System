@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Issues - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Manage Issues</h1>
+        <div>
+            <a href="/admin/dashboard" class="btn btn-secondary" style="margin-right: 1rem;">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 2rem;">
+        <h2>Pending Requests</h2>
+        {% if requests %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: var(--text-light);">
+                <thead>
+                    <tr style="border-bottom: 1px solid #eee; text-align: left;">
+                        <th style="padding: 1rem;">Student</th>
+                        <th style="padding: 1rem;">Book</th>
+                        <th style="padding: 1rem;">Date</th>
+                        <th style="padding: 1rem;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 1rem;">{{ req.username }}</td>
+                        <td style="padding: 1rem;">{{ req.title }}</td>
+                        <td style="padding: 1rem;">{{ req.request_date }}</td>
+                        <td style="padding: 1rem;">
+                            <form action="/admin/issues/approve" method="post" style="display: inline;">
+                                <input type="hidden" name="issue_id" value="{{ req.id }}">
+                                <button type="submit" class="btn btn-primary"
+                                    style="padding: 0.25rem 0.5rem; font-size: 0.8rem; background-color: #10b981; border: none;">Approve</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No pending requests.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Issue History</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: var(--text-light);">
+                <thead>
+                    <tr style="border-bottom: 1px solid #eee; text-align: left;">
+                        <th style="padding: 1rem;">Student</th>
+                        <th style="padding: 1rem;">Book</th>
+                        <th style="padding: 1rem;">Issue Date</th>
+                        <th style="padding: 1rem;">Return Date</th>
+                        <th style="padding: 1rem;">Status</th>
+                        <th style="padding: 1rem;">Fine</th>
+                        <th style="padding: 1rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issues %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 1rem;">{{ issue.username }}</td>
+                        <td style="padding: 1rem;">{{ issue.title }}</td>
+                        <td style="padding: 1rem;">{{ issue.issue_date }}</td>
+                        <td style="padding: 1rem;">{{ issue.return_date }}</td>
+                        <td style="padding: 1rem;">
+                            {% if issue.is_returned %}
+                            <span style="color: #10b981; font-weight: bold;">Returned</span>
+                            {% else %}
+                            <span style="color: #f59e0b; font-weight: bold;">Borrowed</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if issue.fine_amount > 0 %}
+                            {% if issue.is_fine_paid %}
+                            <span style="color: #10b981;">Paid (₹{{ issue.fine_amount }})</span>
+                            {% else %}
+                            <span style="color: #ef4444;">Unpaid (₹{{ issue.fine_amount }})</span>
+                            {% endif %}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if not issue.is_returned %}
+                            <form action="/admin/issues/return" method="post" style="display: inline;">
+                                <input type="hidden" name="issue_id" value="{{ issue.pk }}">
+                                <button type="submit" class="btn"
+                                    style="background: none; border: none; color: #3b82f6; cursor: pointer; text-decoration: underline;">Mark
+                                    Returned</button>
+                            </form>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

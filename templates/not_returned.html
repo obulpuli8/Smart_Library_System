@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Not Returned Books - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Not Returned Books</h1>
+        <a href="/student/dashboard" class="btn btn-primary">Back to Dashboard</a>
+    </header>
+
+    <div class="card">
+        <h2>Days Since Issue</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+            Books held for more than 15 days are considered overdue.
+        </p>
+        <div style="height: 500px; width: 100%;">
+            <canvas id="notReturnedChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('notReturnedChart').getContext('2d');
+
+    const bookTitles = {{ book_titles | tojson }};
+    const daysTaken = {{ days_taken | tojson }};
+    const dueDays = {{ due_days | tojson }}; // Array of 15s for the threshold line if we want a line, or just color coding.
+
+    // Let's create a dataset for the bars
+    const data = {
+        labels: bookTitles,
+        datasets: [
+            {
+                label: 'Days Taken',
+                data: daysTaken,
+                backgroundColor: daysTaken.map(day => day > 15 ? 'rgba(239, 68, 68, 0.7)' : 'rgba(16, 185, 129, 0.7)'), // Red if > 15, Green otherwise
+                borderColor: daysTaken.map(day => day > 15 ? 'rgba(239, 68, 68, 1)' : 'rgba(16, 185, 129, 1)'),
+                borderWidth: 1
+            }
+        ]
+    };
+
+    // Annotation plugin is external, so for simple Chart.js we can use a second dataset line for the threshold
+    // or just rely on color coding. The user asked for a "15 day mark".
+    // A line dataset works best for a mark.
+
+    const thresholdData = new Array(bookTitles.length).fill(15);
+
+    data.datasets.push({
+        label: '15 Day Limit',
+        data: thresholdData,
+        type: 'line',
+        borderColor: '#F59E0B', // Amber/Orange
+        borderDash: [5, 5],
+        pointRadius: 0,
+        fill: false
+    });
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Days Since Issue'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Books'
+                    }
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        afterLabel: function (context) {
+                            if (context.dataset.type === 'bar') {
+                                const val = context.raw;
+                                const diff = val - 15;
+                                if (diff > 0) {
+                                    return `Overdue by ${diff} days`;
+                                } else {
+                                    return `${Math.abs(diff)} days remaining`;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

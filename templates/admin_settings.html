@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Site Administration - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Site Administration</h1>
+        <a href="/admin/dashboard" class="btn btn-primary">Back to Dashboard</a>
+    </header>
+
+    <div class="card">
+        <h2>System Settings</h2>
+        <p>System configuration options will appear here.</p>
+        <div style="margin-top: 2rem; padding: 1rem; background-color: #f3f4f6; border-radius: 0.5rem;">
+            <p><strong>System Status:</strong> <span style="color: #10b981; font-weight: bold;">Operational</span></p>
+            <p><strong>Database:</strong> SQLite</p>
+            <p><strong>Version:</strong> 1.0.0</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

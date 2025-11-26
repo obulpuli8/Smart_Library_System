@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Admin Dashboard</h1>
+        <a href="/logout" class="btn btn-primary">Logout</a>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <!-- Analytics -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2>Circulation by Category</h2>
+            <div style="height: 300px;">
+                <canvas id="circulationChart"></canvas>
+            </div>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                const ctx = document.getElementById('circulationChart').getContext('2d');
+                const trends = {{ trends | tojson }};
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(trends),
+                        datasets: [{
+                            label: 'Books Borrowed',
+                            data: Object.values(trends),
+                            backgroundColor: 'rgba(79, 70, 229, 0.6)',
+                            borderColor: 'rgba(79, 70, 229, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            </script>
+        </div>
+
+        <!-- Management Links -->
+        <div class="card">
+            <h2>Manage Books</h2>
+            <a href="/admin/books" class="btn btn-primary">Go to Books</a>
+        </div>
+
+        <div class="card">
+            <h2>Manage Issues</h2>
+            <a href="/admin/issues" class="btn btn-primary">Go to Issues</a>
+        </div>
+
+        <div class="card">
+            <h2>Manage Students</h2>
+            <a href="/admin/students" class="btn btn-primary">Go to Students</a>
+        </div>
+
+        <div class="card">
+            <h2>Analytics</h2>
+            <a href="/admin/analytics" class="btn btn-primary">View Analytics</a>
+        </div>
+
+        <div class="card">
+            <h2>Data Management</h2>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="/admin/export/users" class="btn btn-secondary" style="text-align: center;">Export Users
+                    (CSV)</a>
+                <a href="/admin/export/books" class="btn btn-secondary" style="text-align: center;">Export Books
+                    (CSV)</a>
+                <a href="/admin/export/issues" class="btn btn-secondary" style="text-align: center;">Export Issues
+                    (JSON)</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

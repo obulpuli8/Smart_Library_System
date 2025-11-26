@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Smart Library{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 100vh;">
+    <div class="card" style="width: 100%; max-width: 400px;">
+        <h1 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">Smart Library</h1>
+        
+        <form action="/login" method="post">
+            <div style="margin-bottom: 1rem;">
+                <label for="username" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Username</label>
+                <input type="text" id="username" name="username" required 
+                       style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.375rem;">
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label for="password" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Password</label>
+                <input type="password" id="password" name="password" required 
+                       style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.375rem;">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Sign In</button>
+        </form>
+        
+        <div style="margin-top: 1rem; text-align: center; font-size: 0.875rem; color: var(--text-muted);">
+            <p>Demo Accounts:</p>
+            <p>Admin: admin / admin</p>
+            <p>Student: student / student</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Books - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Manage Books</h1>
+        <a href="/admin/dashboard" class="btn btn-primary">Back to Dashboard</a>
+    </header>
+
+    <!-- Add Book Form -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <h2>Add New Book</h2>
+        <form action="/admin/books" method="post"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <input type="text" name="title" placeholder="Title" required>
+            <input type="text" name="author" placeholder="Author" required>
+            <input type="text" name="isbn" placeholder="ISBN" required>
+            <input type="text" name="category" placeholder="Category" required>
+            <input type="number" name="year" placeholder="Year" required>
+            <input type="number" name="total_copies" placeholder="Total Copies" required>
+            <input type="text" name="image_url" placeholder="Image URL">
+            <button type="submit" class="btn btn-primary" style="grid-column: 1 / -1;">Add Book</button>
+        </form>
+    </div>
+
+    <!-- Books List -->
+    <div class="card">
+        <h2>Library Catalog</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #eee; text-align: left;">
+                        <th style="padding: 0.5rem;">ID</th>
+                        <th style="padding: 0.5rem;">Title</th>
+                        <th style="padding: 0.5rem;">Author</th>
+                        <th style="padding: 0.5rem;">Category</th>
+                        <th style="padding: 0.5rem;">Copies</th>
+                        <th style="padding: 0.5rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 0.5rem;">{{ book.id }}</td>
+                        <td style="padding: 0.5rem;">{{ book.title }}</td>
+                        <td style="padding: 0.5rem;">{{ book.author }}</td>
+                        <td style="padding: 0.5rem;">{{ book.category }}</td>
+                        <td style="padding: 0.5rem;">{{ book.available_copies }} / {{ book.total_copies }}</td>
+                        <td style="padding: 0.5rem;">
+                            <form action="/admin/books/delete" method="post" style="display: inline;"
+                                onsubmit="return confirm('Are you sure?');">
+                                <input type="hidden" name="book_id" value="{{ book.id }}">
+                                <button type="submit" class="btn"
+                                    style="background-color: #ef4444; color: white; padding: 0.25rem 0.5rem; font-size: 0.8rem;">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
