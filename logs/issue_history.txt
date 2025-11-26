@@ -1,1 +1,3 @@
 [2025-11-26 07:41:37] ISSUED: Introduction to JavaScript to student4 on 2025-11-26
+[2025-11-26 08:03:18] ISSUED: Journey to Artificial Intelligence - Vol 4 to puli on 2025-11-26
+[2025-11-26 08:03:19] ISSUED: Understanding Life to puli on 2025-11-26

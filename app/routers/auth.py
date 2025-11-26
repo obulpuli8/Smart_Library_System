@@ -16,6 +16,46 @@ async def login_page(request: Request):
 async def signup_page(request: Request):
     return templates.TemplateResponse("signup.html", {"request": request})
 
+@router.post("/signup")
+async def signup(
+    request: Request,
+    username: str = Form(...),
+    email: str = Form(...),
+    full_name: str = Form(...),
+    password: str = Form(...)
+):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    # Check if username or email exists
+    cursor.execute("SELECT * FROM users WHERE username = ? OR email = ?", (username, email))
+    existing_user = cursor.fetchone()
+    
+    if existing_user:
+        conn.close()
+        return templates.TemplateResponse("signup.html", {
+            "request": request, 
+            "error": "Username or Email already exists"
+        })
+    
+    # Insert new user (role defaults to 'student')
+    try:
+        cursor.execute("""
+            INSERT INTO users (username, email, full_name, role, password_hash)
+            VALUES (?, ?, ?, 'student', ?)
+        """, (username, email, full_name, password))
+        conn.commit()
+        conn.close()
+        
+        # Redirect to login with success (could add query param for message)
+        return RedirectResponse(url="/login", status_code=status.HTTP_303_SEE_OTHER)
+    except Exception as e:
+        conn.close()
+        return templates.TemplateResponse("signup.html", {
+            "request": request, 
+            "error": f"Registration failed: {str(e)}"
+        })
+
 @router.post("/login")
 async def login(request: Request, username: str = Form(...), password: str = Form(...)):
     conn = get_db_connection()
